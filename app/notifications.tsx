@@ -1,15 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { theme } from '../../app/src/theme';
-import { fetchNotifications, markNotificationRead } from '../../app/src/api';
+import { theme } from '@/theme';
+import { fetchNotifications, markNotificationRead } from '@/api';
 
 export default function NotificationsScreen() {
   const [items, setItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
 
   async function load() {
-    const res = await fetchNotifications();
-    setItems(res);
+    setLoading(true);
+    try {
+      const res = await fetchNotifications();
+      setItems(res);
+    } finally {
+      setLoading(false);
+    }
   }
+
   useEffect(() => {
     load();
   }, []);
@@ -22,7 +29,12 @@ export default function NotificationsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <ScrollView contentContainerStyle={{ padding: 24 }}>
-        <Text style={{ color: theme.text, fontSize: 24, fontWeight: '700' }}>Notifications 🔔</Text>
+        <Text style={{ color: theme.text, fontSize: 24, fontWeight: '700' }}>
+          Notifications
+        </Text>
+        {loading ? (
+          <Text style={{ color: theme.textMuted, marginTop: 16 }}>Loading…</Text>
+        ) : null}
         <View style={{ marginTop: 16 }}>
           {items.map((n) => (
             <View
@@ -49,6 +61,9 @@ export default function NotificationsScreen() {
               ) : null}
             </View>
           ))}
+          {!items.length && !loading ? (
+            <Text style={{ color: theme.textMuted, marginTop: 12 }}>No notifications.</Text>
+          ) : null}
         </View>
       </ScrollView>
     </View>
